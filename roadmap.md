@@ -1,4 +1,6 @@
 # Requested UI fixes
+- [x] Optional sign-in within Home; no standalone login page or mandatory learning-screen login.
+- [x] Verified guest Home/Study, optional sign-in/signup, legacy auth redirect, and payment guards in a phone-sized browser; 10 tests passed.
 - [x] 1. Home active subscription confirmation, expiry date, profile badge, and plans link.
 - [x] 2. Native back: Reading → Units → Subjects → Grades → Home → exit.
 - [x] 3. Keep Back to Units visible while reading.

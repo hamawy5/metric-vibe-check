@@ -4,3 +4,4 @@
 - Native Android back navigation follows explicit route parents for the Study hierarchy and exits only from Home. Why: history order is unreliable after deep links and cross-tab navigation.
 - Horizontal tab swipes apply only on Home, Study grade selection, Exam, and AI. Why: nested study content and interactive horizontal content must retain their own gestures.
 - Content routes define leaf metadata, using the shared page-head helper where appropriate. Why: each shareable page needs its own descriptive social and search metadata.
+- The existing app layout permits guest learning; payment screens require a session, and /auth redirects to the optional Home sign-in dialog. Why: remove mandatory login without weakening private server handlers or breaking OAuth return links.

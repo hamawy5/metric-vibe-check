@@ -9,6 +9,7 @@ import {
   BookOpen,
   Trophy,
   LogOut,
+  LogIn,
   ClipboardCheck,
   UserRound,
   RefreshCw,
@@ -20,6 +21,8 @@ import {
 import { appDb as supabase } from "@/integrations/app-db/client";
 import { StreamSelectorModal } from "@/components/StreamSelectorModal";
 import { Button } from "@/components/ui/button";
+import { HomeSignIn } from "@/components/HomeSignIn";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useAccessState } from "@/components/AccessGate";
 import {
   DropdownMenu,
@@ -40,6 +43,8 @@ import {
 } from "@/lib/progress";
 
 export const Route = createFileRoute("/_authenticated/")({
+  validateSearch: (search: Record<string, unknown>): { signIn?: boolean } =>
+    search['signIn'] === true || search['signIn'] === 'true' ? { signIn: true } : {},
   head: () => ({
     meta: [
       { title: "Home — MatricPulse AI" },
@@ -57,6 +62,8 @@ export const Route = createFileRoute("/_authenticated/")({
 });
 
 function HomePage() {
+  const { user } = Route.useRouteContext();
+  const { signIn } = Route.useSearch();
   const examDate = new Date(new Date().getFullYear(), 10, 1);
   if (examDate < new Date()) examDate.setFullYear(examDate.getFullYear() + 1);
   const daysLeft = Math.ceil((examDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
@@ -88,12 +95,12 @@ function HomePage() {
     await queryClient.cancelQueries();
     queryClient.clear();
     await supabase.auth.signOut();
-    navigate({ to: "/auth", replace: true });
+    navigate({ to: "/", search: {}, replace: true });
   };
 
   const { progress } = useProgress();
-  const { data: access } = useAccessState();
-  const activeUntil = access?.subscriptionActive ? access.subscriptionExpiresAt : null;
+  const { data: access } = useAccessState(Boolean(user));
+  const activeUntil = user && access?.subscriptionActive ? access.subscriptionExpiresAt : null;
   const subscribed = Boolean(activeUntil);
   const week = progress ? getWeekBarStatus(progress) : [];
   const currentStreak = progress?.currentStreak ?? 0;
@@ -188,13 +195,15 @@ function HomePage() {
                 {isDark ? "Switch to light mode" : "Switch to dark mode"}
               </DropdownMenuItem>
               <DropdownMenuSeparator className="my-1" />
-              <DropdownMenuItem
-                onSelect={handleSignOut}
-                className="gap-3 rounded-xl px-3 py-3 text-destructive focus:text-destructive"
-              >
-                <LogOut className="h-4 w-4" />
-                Log out
-              </DropdownMenuItem>
+              {user ? (
+                <DropdownMenuItem onSelect={handleSignOut} className="gap-3 rounded-xl px-3 py-3 text-destructive focus:text-destructive">
+                  <LogOut className="h-4 w-4" />Log out
+                </DropdownMenuItem>
+              ) : (
+                <DropdownMenuItem onSelect={() => navigate({ to: "/", search: { signIn: true } })} className="gap-3 rounded-xl px-3 py-3">
+                  <LogIn className="h-4 w-4 text-primary" />Sign in / Create account
+                </DropdownMenuItem>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
           </div>
@@ -330,6 +339,13 @@ function HomePage() {
       </section>
 
       <StreamSelectorModal open={showStreamModal} onClose={() => setShowStreamModal(false)} />
+      <Dialog open={Boolean(signIn) && !user} onOpenChange={(open) => { if (!open) void navigate({ to: "/", search: {}, replace: true }); }}>
+        <DialogContent className="max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-sm overflow-y-auto rounded-2xl border-border bg-background p-5">
+          <DialogTitle className="sr-only">Sign in to MatricPulse AI</DialogTitle>
+          <DialogDescription className="sr-only">Sign in or create an account.</DialogDescription>
+          <HomeSignIn />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

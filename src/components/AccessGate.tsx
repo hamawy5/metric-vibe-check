@@ -9,12 +9,13 @@ import { getAccessState } from "@/lib/api/subscription.functions";
 /** Screens that must stay reachable even when access has lapsed. */
 const ALWAYS_ALLOWED = ["/subscribe", "/payment-pending"];
 
-export function useAccessState() {
+export function useAccessState(enabled = true) {
   const fetchAccess = useServerFn(getAccessState);
   return useQuery({
     queryKey: ["access-state"],
     queryFn: () => fetchAccess(),
     staleTime: 60_000,
+    enabled,
   });
 }
 
